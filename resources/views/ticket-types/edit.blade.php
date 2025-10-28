@@ -1,7 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
+        {{-- PERBAIKAN: Menggunakan $ticketType->nama_tiket --}}
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Edit Tipe Tiket: ') }} {{ $ticketType->name }}
+            {{ __('Edit Tipe Tiket: ') }} {{ $ticketType->nama_tiket }}
         </h2>
     </x-slot>
 
@@ -11,18 +12,23 @@
                 <div class="p-6 text-gray-900">
                     <form method="POST" action="{{ route('events.ticket-types.update', [$event, $ticketType]) }}">
                         @csrf
-                        @method('PUT') <div>
-                            <x-input-label for="name" :value="__('Nama Tiket (cth: VIP, Reguler)')" />
-                            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name', $ticketType->name)" required autofocus />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                        @method('PUT') 
+
+                        <!-- PERBAIKAN: Atribut 'for', 'id', 'name', 'value', dan 'get()' disesuaikan -->
+                        <div>
+                            <x-input-label for="nama_tiket" :value="__('Nama Tiket (cth: VIP, Reguler)')" />
+                            <x-text-input id="nama_tiket" class="block mt-1 w-full" type="text" name="nama_tiket" :value="old('nama_tiket', $ticketType->nama_tiket)" required autofocus />
+                            <x-input-error :messages="$errors->get('nama_tiket')" class="mt-2" />
                         </div>
 
+                        <!-- PERBAIKAN: Atribut 'for', 'id', 'name', 'value', dan 'get()' disesuaikan -->
                         <div class="mt-4">
-                            <x-input-label for="price" :value="__('Harga (isi 0 jika gratis)')" />
-                            <x-text-input id="price" class="block mt-1 w-full" type="number" name="price" :value="old('price', $ticketType->price)" required />
-                            <x-input-error :messages="$errors->get('price')" class="mt-2" />
+                            <x-input-label for="harga" :value="__('Harga (isi 0 jika gratis)')" />
+                            <x-text-input id="harga" class="block mt-1 w-full" type="number" name="harga" :value="old('harga', $ticketType->harga)" required />
+                            <x-input-error :messages="$errors->get('harga')" class="mt-2" />
                         </div>
 
+                        <!-- 'kuota' sudah benar -->
                         <div class="mt-4">
                             <x-input-label for="kuota" :value="__('Kuota (Jumlah Tiket Tersedia)')" />
                             <x-text-input id="kuota" class="block mt-1 w-full" type="number" name="kuota" :value="old('kuota', $ticketType->kuota)" required />
@@ -40,3 +46,4 @@
         </div>
     </div>
 </x-app-layout>
+

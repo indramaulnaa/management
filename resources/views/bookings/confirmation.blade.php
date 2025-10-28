@@ -70,7 +70,8 @@
                             {{-- Detail Tiket --}}
                             <div class="text-center border-t border-gray-200 pt-4 mt-2">
                                 <p class="text-sm font-semibold text-indigo-600">
-                                    {{ $ticket->ticketType->name ?? 'VIP' }}
+                                    {{-- PERBAIKAN KEDUA: Gunakan 'nama_tiket' sesuai database --}}
+                                    {{ $ticket->ticketType->nama_tiket ?? 'Tiket' }}
                                 </p>
                                 <p class="text-xs text-gray-500 mt-1">
                                     Ticket ID: #{{ $ticket->id }}
@@ -79,11 +80,18 @@
 
                             {{-- QR Code --}}
                             <div class="text-center mt-6">
-                                <div class="w-48 h-60 bg-gray-100 flex items-center justify-center rounded-xl border border-gray-300 mx-auto">
-                                    <span class="text-lg text-gray-600 font-mono">QR</span>
+                                {{-- PERBAIKAN UTAMA: Ganti 'QrCode' dengan namespace lengkap --}}
+                                <div class="w-48 h-48 bg-white flex items-center justify-center rounded-xl border border-gray-300 mx-auto p-2">
+                                    @if($ticket->qr_code)
+                                        {{-- Menambahkan \ di depan untuk memanggil dari root namespace --}}
+                                        {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(170)->generate($ticket->qr_code) !!}
+                                    @else
+                                        <span class="text-red-500 text-sm p-4">Gagal memuat QR Code. Hubungi Admin.</span>
+                                    @endif
                                 </div>
                                 <p class="text-xs text-gray-500 font-mono mt-2">
-                                    {{ Str::limit($ticket->qr_code, 20) }}
+                                    {{-- Tampilkan kode lengkap, jangan di-limit --}}
+                                    {{ $ticket->qr_code }}
                                 </p>
                             </div>
 
@@ -118,3 +126,4 @@
         </div>
     </div>
 </x-app-layout>
+

@@ -3,8 +3,8 @@
         <div class="flex justify-between items-center">
             @php
                 $user = Auth::user();
-                $headerText = 'Jelajahi Semua Event'; 
-                
+                $headerText = 'Jelajahi Semua Event';
+
                 // Ubah judul berdasarkan role
                 if ($user->isOrganizer()) {
                     $headerText = 'Manajemen Event Anda';
@@ -15,20 +15,23 @@
             <h2 class="font-extrabold text-2xl text-gray-800 leading-tight">
                 {{ __($headerText) }}
             </h2>
-            
-            {{-- TOMBOL INI SELALU ADA DI HEADER --}}
+
+            {{-- ==== INI TOMBOLNYA ==== --}}
+            {{-- Tombol ini akan muncul jika user memiliki permission 'create_event' --}}
             @can('create_event')
-                <a href="{{ route('events.create') }}" 
+                <a href="{{ route('events.create') }}"
                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 font-semibold text-sm transition shadow-md">
                     + Buat Event Baru
                 </a>
             @endcan
+            {{-- ==== AKHIR TOMBOL ==== --}}
+
         </div>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            
+
             {{-- KARTU RINGKASAN KHUSUS ORGANIZER / ADMIN --}}
             @if(Auth::user()->isOrganizer() || Auth::user()->isAdmin())
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg border-l-4 border-{{ Auth::user()->isAdmin() ? 'red' : 'indigo' }}-500 mb-6">
@@ -37,9 +40,10 @@
                             <h3 class="text-xl font-bold text-indigo-700 mb-2">👋 Selamat Datang di Dashboard Event Anda!</h3>
                             <p class="mb-4 text-gray-600">Event di bawah ini adalah event yang Anda kelola. Cepat periksa status, edit detail, atau lihat pendaftar.</p>
                             <div class="flex space-x-6 text-sm">
-                                <span class="text-gray-700">Event Dibuat: **{{ count($events) }}**</span> 
-                                <span class="text-gray-700">Event Aktif: **...**</span>
-                                <span class="text-gray-700">Total Pendaftar: **...**</span>
+                                <span class="text-gray-700">Event Dibuat: **{{ count($events) }}**</span>
+                                {{-- Placeholder stats, Anda bisa tambahkan logic ini nanti --}}
+                                {{-- <span class="text-gray-700">Event Aktif: **...**</span> --}}
+                                {{-- <span class="text-gray-700">Total Pendaftar: **...**</span> --}}
                             </div>
                         @elseif(Auth::user()->isAdmin())
                             <h3 class="text-xl font-bold text-red-700 mb-2">👁️ Mode Admin Oversight Aktif</h3>
@@ -48,7 +52,7 @@
                     </div>
                 </div>
             @endif
-            
+
             @if (session('success'))
                 <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-md" role="alert">
                     <p class="font-bold">Berhasil!</p>
@@ -60,16 +64,16 @@
             <div class="mb-6 p-4 bg-white shadow-md rounded-lg">
                 {{-- Menggunakan grid 4 kolom untuk kontrol layout --}}
                 <form method="GET" action="{{ route('events.index') }}" class="grid grid-cols-1 gap-4 md:grid-cols-4 items-end">
-                    
+
                     {{-- Search Input (Nama Event) - Mengambil 2 kolom --}}
                     <div class="md:col-span-2">
                         <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Cari Event (Nama)</label>
-                        <x-text-input type="text" name="search" id="search" 
-                                      value="{{ request('search') }}" 
-                                      placeholder="Cari nama event..." 
+                        <x-text-input type="text" name="search" id="search"
+                                      value="{{ request('search') }}"
+                                      placeholder="Cari nama event..."
                                       class="w-full" />
                     </div>
-                    
+
                     {{-- Filter Status - Mengambil 1 kolom --}}
                     <div class="md:col-span-1">
                         <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Filter Status</label>
@@ -83,10 +87,10 @@
 
                     {{-- Tombol Submit dan Reset - Mengambil 1 kolom, diatur di pojok kanan --}}
                     {{-- flex space-x-2 dan justify-end memastikan tombol di kanan --}}
-                    <div class="md:col-span-1 flex space-x-2 justify-end"> 
-                        
+                    <div class="md:col-span-1 flex space-x-2 justify-end">
+
                         {{-- 1. Tombol Reset --}}
-                        <a href="{{ route('events.index') }}" 
+                        <a href="{{ route('events.index') }}"
                            class="bg-white text-gray-800 px-6 py-2 rounded-md hover:bg-gray-100 text-center transition font-semibold border border-gray-400 shadow-sm whitespace-nowrap">
                             Reset
                         </a>
@@ -127,7 +131,7 @@
                 @endphp
 
                 <div class="bg-white overflow-hidden shadow-lg rounded-xl mb-6 p-5 border border-gray-100 lg:hidden">
-                    
+
                     {{-- BLOK GAMBAR (Mobile) --}}
                     @if ($event->gambar)
                         <div class="mb-4 h-40 overflow-hidden rounded-lg">
@@ -138,7 +142,7 @@
                                 <p class="text-gray-500 text-sm">Tidak Ada Gambar</p>
                           </div>
                     @endif
-                    
+
                     <div class="flex justify-between items-start mb-3">
                         <h3 class="text-xl font-bold text-gray-800 leading-snug">
                             <a href="{{ route('events.show', $event) }}" class="hover:text-indigo-600 transition">
@@ -163,7 +167,7 @@
                     </div>
 
                     <div class="mt-4 text-right">
-                        <a href="{{ route('events.show', $event) }}" 
+                        <a href="{{ route('events.show', $event) }}"
                            class="text-indigo-600 hover:text-indigo-800 font-medium text-sm transition">
                             Lihat Detail &rarr;
                         </a>
@@ -181,7 +185,7 @@
                                 </x-primary-button>
                             </a>
                         </div>
-                    @elseif(!Auth::user()->isOrganizer() && !Auth::user()->isAdmin()) 
+                    @elseif(!Auth::user()->isOrganizer() && !Auth::user()->isAdmin())
                         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-center mb-6 lg:hidden">
                             <p class="text-gray-500 text-lg">Belum ada event yang tersedia saat ini.</p>
                         </div>
@@ -231,7 +235,7 @@
                                         <p class="text-xs text-gray-500 mt-0.5">Oleh: {{ $event->organizer->name ?? 'Admin' }}</p>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                        {{ \Carbon\Carbon::parse($event->tanggal_mulai)->isoFormat('D MMM') }} - 
+                                        {{ \Carbon\Carbon::parse($event->tanggal_mulai)->isoFormat('D MMM') }} -
                                         {{ \Carbon\Carbon::parse($event->tanggal_selesai)->isoFormat('D MMM YYYY') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
@@ -243,7 +247,7 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <a href="{{ route('events.show', $event) }}" 
+                                        <a href="{{ route('events.show', $event) }}"
                                            class="text-purple-600 hover:text-purple-800 transition font-bold">
                                             Detail
                                         </a>
@@ -268,7 +272,8 @@
                 </div>
             </div>
             {{-- END: Table View --}}
-            
+
         </div>
     </div>
 </x-app-layout>
+

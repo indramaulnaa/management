@@ -13,11 +13,25 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome'); // Tambahkan nama route jika belum ada
 
-// Rute Dashboard (Akses setelah Login dan Verifikasi Email)
+// =================================================================
+// RUTE DASHBOARD (INI BAGIAN YANG DIPERBAIKI)
+// =================================================================
+// Rute ini HANYA menampilkan view 'dashboard'.
+// Logika redirect saat login SUDAH ADA di AuthenticatedSessionController.
 Route::get('/dashboard', function () {
-    // Tentukan ke mana user akan diarahkan setelah login (Dashboard Umum)
-    return view('dashboard');
+    // Tentukan ke mana user akan diarahkan setelah login (Dashboard Umum untuk Attendee)
+    if (auth()->user()->isAdmin()) {
+        return redirect()->route('admin.dashboard'); // Arahkan admin ke dashboard admin
+    } elseif (auth()->user()->isOrganizer()) {
+         return view('dashboard'); // Organizer bisa lihat dashboard umum (misal: event saya)
+    } else {
+         return view('dashboard'); // Attendee lihat dashboard umum (misal: tiket saya)
+    }
 })->middleware(['auth', 'verified'])->name('dashboard');
+// =================================================================
+// AKHIR PERBAIKAN
+// =================================================================
+
 
 // =================================================================
 // RUTE UTAMA (Membutuhkan Autentikasi)
@@ -39,8 +53,8 @@ Route::middleware(['auth', 'verified'])->group(function () { // Gunakan verified
      * Kita menerapkan middleware permission ke masing-masing aksi di bawah ini.
      */
     // Resource Controller Dasar (Hanya untuk show, index)
-    Route::resource('events', EventController::class)->only(['index', 'show'])
-        ->middleware('permission:view_event'); // Read/List/Detail
+    Route::resource('events', EventController::class)->only(['index', 'show']);
+        // ->middleware('permission:view_event'); // Read/List/Detail - Boleh dilihat semua user terautentikasi
 
     // Override untuk aksi-aksi spesifik yang membutuhkan permission berbeda
     Route::get('/events/create', [EventController::class, 'create'])
@@ -63,6 +77,18 @@ Route::middleware(['auth', 'verified'])->group(function () { // Gunakan verified
         ->name('events.destroy')
         ->middleware('permission:delete_event'); // Delete logic
 
+    // Rute untuk melihat daftar attendees/peserta (dari langkah Anda sebelumnya)
+    Route::get('/events/{event}/attendees', [EventController::class, 'showAttendees'])
+        ->name('events.attendees')
+        ->middleware('permission:update_event'); // Organizer perlu izin update event untuk lihat peserta
+
+    // --- RUTE BARU CHECK-IN SCANNER (MULAI DARI SINI) ---
+    Route::get('/events/{event}/checkin', [EventController::class, 'showCheckInScanner'])
+        ->name('events.checkin.scanner')
+        ->middleware('permission:update_event'); // Hanya organizer event yg bisa scan
+    // --- AKHIR RUTE BARU SCANNER ---
+
+
     // -------------------------------------------------------------
     // RUTE TICKET TYPES (Nested di dalam Events) - PERBAIKAN MIDDLEWARE
     // -------------------------------------------------------------
@@ -71,28 +97,42 @@ Route::middleware(['auth', 'verified'])->group(function () { // Gunakan verified
         // Logikanya: Jika user bisa create/update event, dia juga bisa manage tiketnya.
         Route::resource('ticket-types', TicketTypeController::class)
             ->except(['index', 'show'])
-            ->middleware('permission:create_event'); // <-- DIUBAH DARI 'manage events'
+            ->middleware('permission:update_event'); // <-- DIUBAH DARI 'manage events' menjadi 'update_event'
     });
     // AKHIR BLOK TICKET TYPES
 
     // -------------------------------------------------------------
     // RUTE BOOKING
     // -------------------------------------------------------------
-    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::post('/events/{event}/buy', [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('/bookings/{booking}/checkout', [BookingController::class, 'showCheckout'])->name('bookings.checkout');
-    Route::post('/bookings/{booking}/pay', [BookingController::class, 'processPayment'])->name('bookings.pay');
-    Route::get('/bookings/{booking}/confirmation', [BookingController::class, 'showConfirmation'])->name('bookings.confirmation');
+    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index'); // Halaman "Tiket Saya"
+    // Route::post('/events/{event}/buy', [BookingController::class, 'store'])->name('bookings.store'); // Nama rute ini salah, pakai yg bawah
+    Route::post('/events/{event}/bookings', [BookingController::class, 'store'])->name('bookings.store'); // Proses beli tiket
+    Route::get('/bookings/{booking}/checkout', [BookingController::class, 'showCheckout'])->name('bookings.checkout'); // Halaman pilih pembayaran
+    Route::post('/bookings/{booking}/pay', [BookingController::class, 'processPayment'])->name('bookings.pay'); // Proses (simulasi) pembayaran
+    Route::get('/bookings/{booking}/confirmation', [BookingController::class, 'showConfirmation'])->name('bookings.confirmation'); // Halaman lihat tiket & QR
 
 
     // -------------------------------------------------------------
     // RUTE ADMIN AREA (DILINDUNGI OLEH PERMISSION ADMIN)
     // -------------------------------------------------------------
-    Route::prefix('admin')->name('admin.')->middleware('permission:manage_users')->group(function () {
-        Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
-        Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
+    // PERBAIKAN: Gunakan permission yg benar: 'manage users'
+    Route::prefix('admin')->name('admin.')->middleware('permission:manage users')->group(function () {
+        // PERBAIKAN: Method controller AdminController adalah 'dashboard', bukan 'index'
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        // PERBAIKAN: Gunakan UserController untuk mengelola user
+        Route::resource('users', UserController::class)->only(['index']); // <-- Sementara hanya index
+        // TODO: Tambahkan edit, update, destroy untuk user jika diperlukan
     });
 
 });
 
+// --- RUTE BARU PROSES CHECK-IN (MULAI DARI SINI) ---
+// Rute ini di luar grup utama agar bisa diakses via Fetch/AJAX dari scanner
+// Tapi tetap memerlukan user login (middleware 'auth')
+Route::post('/checkin/process', [EventController::class, 'processCheckIn'])
+        ->name('checkin.process')
+        ->middleware('auth'); // Pastikan hanya user terautentikasi (Organizer dicek di controller)
+// --- AKHIR RUTE BARU PROSES CHECK-IN ---
+
 require __DIR__.'/auth.php';
+

@@ -9,7 +9,7 @@
         {{-- KARTU FORM UNTUK EDIT EVENT --}}
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                
+
                 <form method="POST" action="{{ route('events.update', $event) }}">
                     @csrf
                     @method('PATCH') {{-- Menggunakan PATCH method untuk update --}}
@@ -18,8 +18,8 @@
                         <label for="nama_event" class="block text-sm font-medium text-gray-700">
                             Nama Event
                         </label>
-                        <x-text-input type="text" name="nama_event" id="nama_event" 
-                                value="{{ old('nama_event', $event->nama_event) }}" 
+                        <x-text-input type="text" name="nama_event" id="nama_event"
+                                value="{{ old('nama_event', $event->nama_event) }}"
                                 class="mt-1 block w-full" required />
                         <x-input-error :messages="$errors->get('nama_event')" class="mt-2" />
                     </div>
@@ -28,8 +28,8 @@
                         <label for="lokasi" class="block text-sm font-medium text-gray-700">
                             Lokasi
                         </label>
-                        <x-text-input type="text" name="lokasi" id="lokasi" 
-                                value="{{ old('lokasi', $event->lokasi) }}" 
+                        <x-text-input type="text" name="lokasi" id="lokasi"
+                                value="{{ old('lokasi', $event->lokasi) }}"
                                 class="mt-1 block w-full" required />
                         <x-input-error :messages="$errors->get('lokasi')" class="mt-2" />
                     </div>
@@ -38,8 +38,8 @@
                         <label for="tanggal_mulai" class="block text-sm font-medium text-gray-700">
                             Tanggal Mulai
                         </label>
-                        <x-text-input type="date" name="tanggal_mulai" id="tanggal_mulai" 
-                                value="{{ old('tanggal_mulai', $event->tanggal_mulai) }}" 
+                        <x-text-input type="date" name="tanggal_mulai" id="tanggal_mulai"
+                                value="{{ old('tanggal_mulai', $event->tanggal_mulai) }}"
                                 class="mt-1 block w-full" required />
                         <x-input-error :messages="$errors->get('tanggal_mulai')" class="mt-2" />
                     </div>
@@ -48,8 +48,8 @@
                         <label for="tanggal_selesai" class="block text-sm font-medium text-gray-700">
                             Tanggal Selesai
                         </label>
-                        <x-text-input type="date" name="tanggal_selesai" id="tanggal_selesai" 
-                                value="{{ old('tanggal_selesai', $event->tanggal_selesai) }}" 
+                        <x-text-input type="date" name="tanggal_selesai" id="tanggal_selesai"
+                                value="{{ old('tanggal_selesai', $event->tanggal_selesai) }}"
                                 class="mt-1 block w-full" required />
                         <x-input-error :messages="$errors->get('tanggal_selesai')" class="mt-2" />
                     </div>
@@ -76,27 +76,34 @@
                         <x-input-error :messages="$errors->get('status')" class="mt-2" />
                     </div>
 
+                    {{-- === Tempat Tombol Aksi Form Event === --}}
                     <div class="flex items-center space-x-3">
-                         <button type="submit" 
+                         <button type="submit"
                                  class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-semibold text-sm">
                              Simpan Perubahan
                          </button>
-                         <a href="{{ route('events.show', $event) }}" 
+                         <a href="{{ route('events.show', $event) }}"
                             class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-300 transition ease-in-out duration-150">
                              Batal
                          </a>
+                         {{-- ### BARIS TAUTAN YANG DITAMBAHKAN ### --}}
+                         <a href="{{ route('events.attendees', $event) }}"
+                            class="inline-flex items-center px-4 py-2 bg-green-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-600 transition ease-in-out duration-150">
+                             Lihat Peserta
+                         </a>
+                         {{-- ### AKHIR BARIS TAMBAHAN ### --}}
                     </div>
                 </form>
             </div>
         </div>
-        
+
         {{-- ================================================ --}}
         {{-- KARTU BARU UNTUK MANAJEMEN TIPE TIKET --}}
         {{-- ================================================ --}}
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 mt-6"> {{-- Saya samakan max-w-4xl agar konsisten --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    
+
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-medium text-gray-900">
                             {{ __('Manajemen Tipe Tiket') }}
@@ -108,7 +115,7 @@
                             </x-primary-button>
                         </a>
                     </div>
-                    
+
                     <!-- Tampilkan notifikasi sukses/error dari aksi tiket -->
                     @if (session('success'))
                         <div class="mb-4 font-medium text-sm text-green-600">
@@ -126,14 +133,14 @@
                         @forelse ($event->ticketTypes as $ticketType)
                             <div class="flex justify-between items-center p-4 border-b last:border-b-0">
                                 <div>
-                                    <div class="font-semibold">{{ $ticketType->name }}</div>
+                                    <div class="font-semibold">{{ $ticketType->nama_tiket }}</div>
                                     <div class="text-sm text-gray-600">
-                                        Harga: Rp {{ number_format($ticketType->price, 0, ',', '.') }} | Kuota: {{ $ticketType->kuota }}
+                                        Harga: Rp {{ number_format($ticketType->harga, 0, ',', '.') }} | Kuota: {{ $ticketType->kuota }}
                                     </div>
                                 </div>
                                 <div class="flex space-x-4">
                                     <a href="{{ route('events.ticket-types.edit', [$event, $ticketType]) }}" class="text-indigo-600 hover:text-indigo-900 font-medium">Edit</a>
-                                    
+
                                     <form method="POST" action="{{ route('events.ticket-types.destroy', [$event, $ticketType]) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tipe tiket ini?');">
                                         @csrf
                                         @method('DELETE')
@@ -152,3 +159,4 @@
 
     </div>
 </x-app-layout>
+

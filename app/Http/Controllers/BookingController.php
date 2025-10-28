@@ -137,9 +137,13 @@ class BookingController extends Controller
             foreach ($validated['holders'] as $holder) {
                 $ticketType = TicketType::find($holder['type_id']);
                 
-                if ($ticketType && $ticketType->price > 0 && $ticketType->available_quantity > 0) {
+                // --- PERBAIKAN DI SINI ---
+                // 1. Gunakan 'harga' dan 'kuota'
+                // 2. Gunakan 'harga >= 0' untuk memperbolehkan tiket gratis
+                if ($ticketType && $ticketType->harga >= 0 && $ticketType->kuota > 0) { 
                     
-                    $totalAmount += $ticketType->price; 
+                    // 3. Gunakan 'harga' untuk kalkulasi
+                    $totalAmount += $ticketType->harga; 
                     
                     // Generate placeholder unik
                     $placeholderQrCode = (string) Str::uuid(); 
@@ -151,11 +155,13 @@ class BookingController extends Controller
                         'qr_code' => $placeholderQrCode, 
                     ]);
                     
+                    // 4. Kurangi 'kuota'
                     $ticketType->decrement('kuota'); 
 
                 } else {
                     DB::rollBack();
-                    return back()->with('error', 'Kuantitas atau harga tiket ' . ($ticketType->name ?? 'yang diminta') . ' tidak valid.');
+                    // 5. Gunakan 'nama_tiket' di pesan error
+                    return back()->with('error', 'Kuantitas atau harga tiket ' . ($ticketType->nama_tiket ?? 'yang diminta') . ' tidak valid.');
                 }
             }
             
@@ -173,3 +179,4 @@ class BookingController extends Controller
         }
     }
 }
+

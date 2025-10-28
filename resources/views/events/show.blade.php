@@ -9,7 +9,7 @@
     <div class="py-8">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-xl border border-gray-100">
-                
+
                 {{-- BLOK GAMBAR UTAMA --}}
                 @if ($event->gambar)
                     <img src="{{ Storage::url($event->gambar) }}" alt="{{ $event->nama_event }}" class="w-full h-80 object-cover rounded-t-xl">
@@ -19,14 +19,14 @@
                     </div>
                 @endif
 
-                
+
                 {{-- Event Header --}}
                 <div class="p-6 sm:px-10 sm:py-8 bg-indigo-50 border-b border-indigo-200">
                     <h1 class="text-3xl font-extrabold text-indigo-800 mb-2 leading-tight">
                         {{ $event->nama_event }}
                     </h1>
                     <p class="text-indigo-600 font-medium flex items-center space-x-2">
-                        <span>🗓️</span> 
+                        <span>🗓️</span>
                         <span>{{ \Carbon\Carbon::parse($event->tanggal_mulai)->isoFormat('D MMMM YYYY') }} - {{ \Carbon\Carbon::parse($event->tanggal_selesai)->isoFormat('D MMMM YYYY') }}</span>
                     </p>
                 </div>
@@ -34,7 +34,7 @@
                 <div class="p-6 sm:px-10 sm:py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
                     {{-- Detail Section --}}
                     <div class="md:col-span-2 space-y-6">
-                        
+
                         <div class="border-b pb-4">
                             <p class="text-sm font-semibold text-gray-500 mb-1">Deskripsi Event</p>
                             <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">{{ $event->deskripsi ?? 'Tidak ada deskripsi.' }}</p>
@@ -69,17 +69,36 @@
                             <p class="text-gray-800 font-medium">{{ $event->organizer->name ?? 'N/A' }}</p>
                         </div>
                     </div>
-                    
+
                     {{-- Sidebar Aksi --}}
                     <div class="md:col-span-1 border-t md:border-t-0 md:border-l border-gray-100 pt-6 md:pt-0 md:pl-8 space-y-4">
                         <h3 class="text-lg font-semibold text-gray-800 mb-3">Aksi Event</h3>
 
                         {{-- Tombol Edit --}}
                         @can('update', $event)
-                            <a href="{{ route('events.edit', $event) }}" 
+                            <a href="{{ route('events.edit', $event) }}"
                                class="w-full inline-flex justify-center items-center px-4 py-2 bg-yellow-500 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-yellow-600 transition shadow-md">
                                 ✏️ Edit Event
                             </a>
+                        {{-- Tombol Lihat Peserta --}}
+                        {{-- <div class="mt-4"> --}}
+                            <a href="{{ route('events.attendees', $event) }}"
+                               class="w-full inline-flex justify-center items-center px-4 py-2 bg-green-500 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-600 transition shadow-md">
+                                👥 Lihat Peserta
+                            </a>
+                        {{-- </div> --}}
+
+                         {{-- ==== TAMBAHKAN BLOK INI ==== --}}
+                         {{-- Tombol Scan Check-in --}}
+                         {{-- <div class="mt-4"> --}}
+                            <a href="{{ route('events.checkin.scanner', $event) }}"
+                                target="_blank" {{-- Buka di tab baru agar tidak menutup halaman detail --}}
+                                class="w-full inline-flex justify-center items-center px-4 py-2 bg-cyan-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-cyan-700 transition shadow-md">
+                                📷 Scan Check-in
+                            </a>
+                         {{-- </div> --}}
+                         {{-- ==== AKHIR BLOK TAMBAHAN ==== --}}
+
                         @endcan
 
                         {{-- Tombol Hapus --}}
@@ -87,19 +106,19 @@
                             <form action="{{ route('events.destroy', $event) }}" method="POST" onsubmit="return confirm('ANDA YAKIN? Menghapus event ini akan menghapus semua tiket dan booking terkait!');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" 
+                                <button type="submit"
                                         class="w-full inline-flex justify-center items-center px-4 py-2 bg-red-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700 transition shadow-md">
                                     🗑️ Hapus Event
                                 </button>
                             </form>
                         @endcan
-                        
+
                         {{-- Tombol Kembali --}}
-                        <a href="{{ route('events.index') }}" 
+                        <a href="{{ route('events.index') }}"
                            class="w-full inline-flex justify-center items-center px-4 py-2 bg-gray-200 border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-300 transition shadow-sm">
                             &larr; Kembali ke Daftar
                         </a>
-                        
+
                     </div>
                 </div>
 
@@ -116,29 +135,29 @@
                         <p>{{ session('error') }}</p>
                     </div>
                 @endif
-                
+
             </div>
         </div>
     </div>
     {{-- END: DETAIL EVENT --}}
 
     {{-- START: FORM PEMBELIAN TIKET --}}
-    <div class="py-6 bg-gray-50"> 
+    <div class="py-6 bg-gray-50">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
                 <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2">Pesan Tiket Event</h3>
-                
+
                 {{-- Form Pembelian Tiket --}}
                 <form id="booking-form" method="POST" action="{{ route('bookings.store', $event) }}">
                     @csrf
-                    
+
                     @if($event->ticketTypes->isEmpty())
                         <p class="text-red-500">Saat ini belum ada tipe tiket yang tersedia untuk event ini.</p>
                     @else
-                        
+
                         <div class="space-y-4 mb-4 p-4 border rounded-lg bg-gray-50">
                             <h4 class="text-lg font-semibold text-gray-800">Daftar Tiket Yang Dibeli:</h4>
-                            
+
                             {{-- Container Utama Holder Tiket --}}
                             <div id="ticket-holders-container" class="space-y-3">
                                 {{-- Baris Tiket Default (Index 0) --}}
@@ -148,9 +167,10 @@
                                         <select name="holders[0][type_id]" required class="ticket-type-select border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block w-full">
                                             <option value="" data-price="0">-- Pilih Jenis Tiket --</option>
                                             @foreach($event->ticketTypes as $type)
-                                                <option value="{{ $type->id }}" data-price="{{ $type->price }}" {{ $type->available_quantity <= 0 ? 'disabled' : '' }}>
-                                                    {{ $type->name }} (Rp{{ number_format($type->price, 0, ',', '.') }})
-                                                    @if($type->available_quantity <= 0) (HABIS) @endif
+                                                {{-- PERBAIKAN: Gunakan 'harga' dan 'nama_tiket' --}}
+                                                <option value="{{ $type->id }}" data-price="{{ $type->harga }}" {{ $type->kuota <= 0 ? 'disabled' : '' }}>
+                                                    {{ $type->nama_tiket }} (Rp{{ number_format($type->harga, 0, ',', '.') }})
+                                                    @if($type->kuota <= 0) (HABIS) @endif
                                                 </option>
                                             @endforeach
                                         </select>
@@ -168,7 +188,7 @@
                                 + Tambah Tiket Baru
                             </button>
                         </div>
-                        
+
                         {{-- DISPLAY TOTAL HARGA --}}
                         <div class="mt-8 p-4 bg-indigo-100 rounded-lg border-l-4 border-indigo-600 shadow-md">
                             <h4 class="text-lg font-semibold text-gray-700 mb-1">Total yang Harus Dibayar:</h4>
@@ -184,19 +204,19 @@
                         </div>
                     @endif
                 </form>
-                
+
                 {{-- JS untuk Menambah Holder Tiket dan Menghitung Harga --}}
                 <script>
                     document.addEventListener('DOMContentLoaded', function () {
                         let globalHolderIndex = 1;
                         const totalPriceDisplay = document.getElementById('total-price-display');
                         const ticketHoldersContainer = document.getElementById('ticket-holders-container');
-                        
-                        // FIX: Pastikan variabel ticketOptionsHtml mengambil data name dan harga dengan benar dari Blade.
+
+                        // PERBAIKAN: Pastikan variabel ticketOptionsHtml mengambil data 'harga' dan 'nama_tiket'
                         const ticketOptionsHtml = `@foreach($event->ticketTypes as $type)
-                            <option value="{{ $type->id }}" data-price="{{ $type->price }}" {{ $type->available_quantity <= 0 ? 'disabled' : '' }}>
-                                {{ $type->name }} (Rp{{ number_format($type->price, 0, ',', '.') }})
-                                @if($type->available_quantity <= 0) (HABIS) @endif
+                            <option value="{{ $type->id }}" data-price="{{ $type->harga }}" {{ $type->kuota <= 0 ? 'disabled' : '' }}>
+                                {{ $type->nama_tiket }} (Rp{{ number_format($type->harga, 0, ',', '.') }})
+                                @if($type->kuota <= 0) (HABIS) @endif
                             </option>
                         @endforeach`;
 
@@ -211,8 +231,8 @@
                             document.querySelectorAll('.holder-row').forEach(row => {
                                 const priceStr = row.dataset.price;
                                 const price = parseFloat(priceStr);
-                                
-                                if (!isNaN(price) && price > 0) {
+
+                                if (!isNaN(price) && price >= 0) { // Perbolehkan harga 0
                                     total += price;
                                 }
                             });
@@ -224,11 +244,11 @@
                         function handleTicketTypeChange(event) {
                             const selectElement = event.target;
                             const selectedOption = selectElement.options[selectElement.selectedIndex];
-                            const price = selectedOption.dataset.price || '0'; 
-                            
+                            const price = selectedOption.dataset.price || '0';
+
                             const row = selectElement.closest('.holder-row');
-                            row.dataset.price = price; 
-                            
+                            row.dataset.price = price;
+
                             updateTotalPrice();
                         }
 
@@ -246,13 +266,13 @@
                                 }
                             });
                         }
-                        
+
                         // Event Listener untuk Tombol Tambah Tiket
                         document.getElementById('add-holder-btn').addEventListener('click', function() {
                             const newRow = document.createElement('div');
                             newRow.className = 'flex space-x-2 holder-row items-center border-b pb-3';
-                            newRow.dataset.price = '0'; 
-                            
+                            newRow.dataset.price = '0';
+
                             // Gunakan globalHolderIndex untuk nama input yang unik
                             newRow.innerHTML = `
                                 <div class="w-1/3">
@@ -268,11 +288,11 @@
                                 </div>
                                 <button type="button" class="text-red-500 hover:text-red-700 remove-holder px-2 py-2 mt-4">Hapus</button>
                             `;
-                            
+
                             // 1. Pasang listener Hapus
                             newRow.querySelector('.remove-holder').addEventListener('click', function() {
                                 newRow.remove();
-                                updateTotalPrice(); 
+                                updateTotalPrice();
                             });
 
                             // 2. Pasang listener Perubahan Jenis Tiket
@@ -282,13 +302,25 @@
                             globalHolderIndex++;
                             updateTotalPrice();
                         });
-                        
+
                         // INI PENTING: Pasang listener pada baris pertama yang sudah ada di HTML
-                        document.querySelector('.holder-row .remove-holder').addEventListener('click', function() {
-                            this.closest('.holder-row').remove();
-                            updateTotalPrice();
-                        });
-                        document.querySelector('.holder-row .ticket-type-select').addEventListener('change', handleTicketTypeChange);
+                        // Periksa apakah baris pertama ada sebelum memasang listener
+                        const firstRow = document.querySelector('.holder-row');
+                        if (firstRow) {
+                             const firstRemoveButton = firstRow.querySelector('.remove-holder');
+                             const firstSelect = firstRow.querySelector('.ticket-type-select');
+
+                             if (firstRemoveButton) {
+                                 firstRemoveButton.addEventListener('click', function() {
+                                     this.closest('.holder-row').remove();
+                                     updateTotalPrice();
+                                 });
+                             }
+                             if (firstSelect) {
+                                 firstSelect.addEventListener('change', handleTicketTypeChange);
+                             }
+                        }
+
 
                         // Panggil perhitungan harga awal saat dimuat
                         updateTotalPrice();
@@ -299,6 +331,4 @@
     </div>
     {{-- END: FORM PEMBELIAN TIKET --}}
 </x-app-layout>
-```
-
 

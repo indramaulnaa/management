@@ -16,7 +16,8 @@ class TicketTypePolicy
     public function create(User $user, Event $event): bool
     {
         // Hanya user yang memiliki event yang bisa membuat tipe tiket
-        return $user->id === $event->user_id;
+        // PERBAIKAN: Menggunakan 'organizer_id' sesuai dengan skema database
+        return $user->id === $event->organizer_id;
     }
 
     /**
@@ -25,7 +26,8 @@ class TicketTypePolicy
     public function update(User $user, TicketType $ticketType): bool
     {
         // Hanya user yang memiliki event terkait yang bisa mengupdate
-        return $user->id === $ticketType->event->user_id;
+        // PERBAIKAN: Menggunakan 'organizer_id' sesuai dengan skema database
+        return $user->id === $ticketType->event->organizer_id;
     }
 
     /**
@@ -34,6 +36,7 @@ class TicketTypePolicy
     public function delete(User $user, TicketType $ticketType): bool
     {
         // Hanya user yang memiliki event terkait yang bisa menghapus
-        return $user->id === $ticketType->event->user_id;
+        // PERBAIKAN: Menggunakan 'organizer_id' sesuai dengan skema database
+        return $user->id === $ticketType->event->organizer_id;
     }
 }
